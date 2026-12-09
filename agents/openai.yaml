@@ -1,0 +1,4 @@
+interface:
+  display_name: "本地文档快速读取"
+  short_description: "本地缓存解析 DOC、DOCX、PDF 与图片内容"
+  default_prompt: "使用 $read-local-documents 在本地按需解析并检索这份文档。"
