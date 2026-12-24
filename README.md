@@ -1,27 +1,79 @@
-# 本地文档读取
+![本地文档检索 · Read Local Documents](docs/cover.png)
 
-在本机索引和搜索 Word、PDF，按章节、页面和图片读取。
+[English](docs/english.md) · [实录](examples/README.md) · [命令](#命令速查) · [依赖](DEPENDENCIES.md) · [SKILL.md](SKILL.md)
 
-复用内容哈希缓存，只对需要的页面或图片做本地 OCR。
+# 从长文档里找一句原话
 
-![用途与案例](examples/images/workflow.png)
+**docread** 是一个检索 Word 和 PDF 的命令行工具，也可以作为 Agent Skill 使用。它在本机建立索引，随后可以按章节、页码或关键词取回原文。文件和索引配置相同，重复建索引时会复用已有缓存。
 
-## 看案例
+## 搜一次“费用”
 
-[图片、文字说明和使用指令](examples/README.md)。每个例子说明其来源性质，真实产物预览和方法演示分别标注。
+下面摘自一份匿名流程页的[真实查询结果](examples/查询结果.txt)。关键词在第 24 行，前后各带一行，能看出这里说的是模型采购。
 
-## 使用
-
-将本仓库完整下载到当前 AI 工具支持的 Skill 目录，读取 [SKILL.md](SKILL.md)。Codex 常见目录为 `~/.codex/skills/read-local-documents`；安装位置按自己的工具配置选择。
-
-```text
-请使用 $read-local-documents，根据我提供的材料完成任务。
-沿用我指定的范围和模板，输出新文件；缺少业务事实时不要编造。
+```console
+$ scripts/docread search \
+    source.pdf 费用 \
+    --max-hits 3 --context 1
+--- L23-L25 ---
+23: 输入输出Token特征
+24: API采购参考费用
+25: 响应要求
 ```
 
+这是本次返回的三段结果中的第二段。`L24` 是提取文本的行号。需要核对 PDF 页码或表格版面时，可以再按页查看。公开仓库保留了输出，原始业务文件和索引留在本机。
 
-基础命令需要 Python 3.10+；PDF 读取和渲染需要 Poppler，扫描识别需要 Tesseract 及中文语言包。高级解析可选 MarkItDown、Pillow 和 Docling。详见[依赖](DEPENDENCIES.md)。
+## 快速开始
 
-## 分享内容
+**用终端。** 需要 Python 3.10+。读取 PDF 请先安装 [Poppler](DEPENDENCIES.md)，扫描件识别另需 Tesseract 及相应语言包。将下面的路径换成自己的文件。
 
-核心流程见 [SKILL.md](SKILL.md)，环境适配和脱敏范围见 [PORTABILITY.md](PORTABILITY.md)。本仓库保留该 Skill 的特点，不携带客户合同、人员资料、企业品牌包或本机运行环境。
+```sh
+git clone https://github.com/yewanstar/read-local-documents.git
+cd read-local-documents
+file="/path/to/source.pdf"
+scripts/docread index "$file"
+scripts/docread search "$file" 费用 --max-hits 3 --context 1
+```
+
+**交给助手。** 用 [Skills CLI](https://github.com/vercel-labs/skills)（Node.js 22.20+）安装后，给助手一个可读的本地文件路径。命令行依赖仍需在运行环境中提供。
+
+```sh
+npx skills add yewanstar/read-local-documents -a codex
+```
+
+```text
+用 $read-local-documents 查本地 PDF。
+找出“服务期限”和“起算日期”。
+保留原句和上下文。
+如有冲突，分别列出来源页，不要合并。
+```
+
+## 命令速查
+
+先对要读的文件运行一次 `index`。之后按问题任选一条命令，在同一工作目录运行。
+
+```sh
+scripts/docread outline "$file"
+scripts/docread show "$file" --pages 1,3
+scripts/docread images "$file"
+scripts/docread render "$file" --pages 1
+```
+
+Word 按章节或行定位。下面的章节名要换成文档中已有的标题。
+
+```sh
+scripts/docread index report.docx
+scripts/docread show report.docx --section "建设内容"
+```
+
+- **扫描件**　默认对文字过少的 PDF 页和符合条件的图片尝试本地 OCR。可搜索已提取的图片文字。干净文字版可在 `index` 时指定 `--ocr never`。
+- **缓存位置**　默认写入当前目录的 `.doc-cache/`，其中可能有正文和提取的图片。可用 `DOCREAD_CACHE_DIR` 指定位置。换目录后仍需指向同一缓存。
+- **多套配置**　同一文件有多个索引时，查询会读取最近生成的那份。需要比较不同 OCR 设置时，建议分别指定缓存目录。
+- **Word 分页**　旧 `.doc` 先用 WPS 副本另存为 DOCX。需要 Word 实际页码时，用 WPS 将副本导出成 PDF 再查。
+
+遇到依赖问题可以运行 `scripts/docread doctor`。复杂表格或多栏顺序异常时，再看[解析策略](references/routing.md)和[本地工具要求](DEPENDENCIES.md)。
+
+[查看命令源码](scripts/docread.py) · [运行示例和测试](examples/README.md) · [分享范围](PORTABILITY.md)
+
+---
+
+**Yewanstar**　[旅行网站](https://github.com/yewanstar/travel-site-kit) · [客户汇报](https://github.com/yewanstar/client-ppt-workflow) · [PPT 还原](https://github.com/yewanstar/ppt-image-hybrid-rebuild) · [标书编制](https://github.com/yewanstar/bid-writing) · **文档检索** · [阅读室](https://github.com/yewanstar/reading-journal-workflow)
