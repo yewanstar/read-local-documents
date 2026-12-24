@@ -1,10 +1,10 @@
 ![Read Local Documents](cover.png)
 
-[简体中文](../README.md) · [Recorded output](../examples/查询结果.txt) · [Agent instructions](../SKILL.md)
+[简体中文](../README.md) · [Recorded output](../examples/查询结果.txt) · [Agent instructions (ZH)](../SKILL.md)
 
 # Search a local PDF or Word document by passage
 
-**docread** is a standalone CLI and an Agent Skill. Index the file locally, then search the extracted text and available image OCR. Repeated indexing with the same file and configuration can reuse the cache.
+**docread** indexes Word documents and PDFs on your machine so you can retrieve a passage by keyword, a Word section by heading or a PDF page by number. Use it from the command line or through an agent. It supports local OCR and reuses cached indexes.
 
 ## Run it yourself
 
@@ -15,15 +15,19 @@ git clone https://github.com/yewanstar/read-local-documents.git
 cd read-local-documents
 file="/path/to/source.pdf"
 scripts/docread index "$file"
-scripts/docread search "$file" "service term" --context 1
+scripts/docread search "$file" "service term" \
+    --ignore-case --context 1
+scripts/docread show "$file" --lines 1-5
 scripts/docread show "$file" --pages 1
 ```
+
+Search is case-sensitive by default. Use `--ignore-case` as shown above to match “Service Term” too. A search with no matches exits with status 1.
 
 No file handy? Run the bundled tests with `python3 -B -m unittest discover -s scripts`. If a tool is missing, run `scripts/docread doctor`.
 
 ## A real search result
 
-Searching for 费用 (cost) returned this passage among the first three matches returned in an anonymized PDF.
+This was the second of three passages returned for 费用 (cost) in an anonymized PDF.
 
 ```text
 --- L23-L25 ---
@@ -36,7 +40,7 @@ Line 24 refers to estimated API procurement costs. The surrounding lines help di
 
 ## Use it in Codex
 
-The [Skills CLI](https://github.com/vercel-labs/skills) requires Node.js 22.20+.
+For Codex, run this in your project with [Skills CLI](https://github.com/vercel-labs/skills) (Node.js 22.20+). Other agents can read [SKILL.md](../SKILL.md) from a full checkout.
 
 ```sh
 npx skills add yewanstar/read-local-documents -a codex

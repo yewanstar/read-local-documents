@@ -4,16 +4,21 @@
 
 # 从长文档里找一句原话
 
-**docread** 是一个检索 Word 和 PDF 的命令行工具，也可以作为 Agent Skill 使用。它在本机建立索引，随后可以按章节、页码或关键词取回原文。文件和索引配置相同，重复建索引时会复用已有缓存。
+**docread** 在本机给 Word 和 PDF 建索引。搜一个词就能读到原句和上下文，也可以直接读 Word 的某一节或 PDF 的某一页。
+
+它能在终端独立运行，也能交给助手调用。扫描件可按需做本地 OCR，同一份文件沿用相同配置时可以复用索引。
 
 ## 搜一次“费用”
 
 下面摘自一份匿名流程页的[真实查询结果](examples/查询结果.txt)。关键词在第 24 行，前后各带一行，能看出这里说的是模型采购。
 
-```console
-$ scripts/docread search \
+```sh
+scripts/docread search \
     source.pdf 费用 \
     --max-hits 3 --context 1
+```
+
+```text
 --- L23-L25 ---
 23: 输入输出Token特征
 24: API采购参考费用
@@ -34,7 +39,7 @@ scripts/docread index "$file"
 scripts/docread search "$file" 费用 --max-hits 3 --context 1
 ```
 
-**交给助手。** 用 [Skills CLI](https://github.com/vercel-labs/skills)（Node.js 22.20+）安装后，给助手一个可读的本地文件路径。命令行依赖仍需在运行环境中提供。
+**交给助手。** 在 Codex 项目目录里运行下面的 [Skills CLI](https://github.com/vercel-labs/skills) 命令（Node.js 22.20+），或让其他助手读取完整仓库里的 [SKILL.md](SKILL.md)。请提供本地文件路径，并在运行环境备好上面的命令行依赖。
 
 ```sh
 npx skills add yewanstar/read-local-documents -a codex
@@ -53,6 +58,7 @@ npx skills add yewanstar/read-local-documents -a codex
 
 ```sh
 scripts/docread outline "$file"
+scripts/docread show "$file" --lines 23-25
 scripts/docread show "$file" --pages 1,3
 scripts/docread images "$file"
 scripts/docread render "$file" --pages 1
